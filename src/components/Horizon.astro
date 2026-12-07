@@ -1,0 +1,21 @@
+---
+// A soft hand-made horizon: sun (or moon) + two rolling hills.
+// Colors come from the theme, so it changes with the time of day.
+---
+
+<svg class="horizon" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <circle class="sun" cx="840" r="38" />
+  <path class="far" d="M0 170 C 180 120, 360 150, 520 135 S 860 105, 1020 140 S 1160 150, 1200 140 V260 H0Z" />
+  <path class="near" d="M0 210 C 220 175, 420 215, 640 195 S 980 170, 1200 200 V260 H0Z" />
+</svg>
+
+<style>
+  .horizon {
+    display: block;
+    width: 100%;
+    height: clamp(160px, 28vh, 260px);
+  }
+  .sun  { fill: var(--sun);       cy: var(--sun-y); transition: fill 0.6s ease, cy 0.6s ease; }
+  .far  { fill: var(--hill-far);  transition: fill 0.6s ease; }
+  .near { fill: var(--hill-near); transition: fill 0.6s ease; }
+</style>

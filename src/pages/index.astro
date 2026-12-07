@@ -1,16 +1,31 @@
 ---
+import Base from "../layouts/Base.astro";
+import Horizon from "../components/Horizon.astro";
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Hi, I'm Mahi.</h1>
-	</body>
-</html>
+<Base title="Mahi">
+  <section class="home">
+    <div class="prose intro fade">
+      <h1>Hi, I'm Mahi.</h1>
+      <!-- PLACEHOLDER: replace this line with one honest sentence about you. -->
+      <p class="line">
+        I study computer science at NSU, and this is my quiet corner of the internet.
+      </p>
+      <p class="note">✎ placeholder — rewrite in your own words</p>
+    </div>
+    <Horizon />
+  </section>
+</Base>
+
+<style>
+  .home {
+    min-height: calc(100vh - 5rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .intro { padding-top: 18vh; }
+  h1 { font-size: clamp(2.5rem, 6vw, 4rem); margin: 0 0 1rem; }
+  .line { font-size: 1.25rem; color: var(--muted); margin: 0; }
+  .note { margin-top: 2rem; transform: rotate(-2deg); }
+</style>

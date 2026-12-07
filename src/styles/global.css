@@ -1,0 +1,110 @@
+/* ---------- Colors ----------
+   Each time of day sets the same few "slots".
+   The page reads the slots, so changing a theme = changing 5 lines. */
+:root {
+  --paper: #F6F1E7;
+  --ink: #2B2A27;
+  --moss: #5B7B5A;
+  --clay: #C8775A;
+  --night: #1E2430;
+
+  --bg: var(--paper);
+  --text: var(--ink);
+  --muted: color-mix(in srgb, var(--ink) 62%, transparent);
+  --accent: var(--moss);
+  --hill-far: #D9D2BF;
+  --hill-near: #C7BFA8;
+  --sun: #F2C46D;
+  --sun-y: 70px; /* how high the sun sits in the horizon picture */
+
+  --font-head: "Fraunces", Georgia, serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-hand: "Caveat", cursive;
+
+  --slow: 0.6s ease;
+  color-scheme: light;
+}
+
+/* dawn: soft peach */
+html[data-time="dawn"] {
+  --bg: #F7E4D6;
+  --accent: var(--clay);
+  --hill-far: #E7C9B6;
+  --hill-near: #D6AE98;
+  --sun: #F4A97F;
+  --sun-y: 150px;
+}
+
+/* day: warm paper (the defaults above) */
+
+/* dusk: low orange */
+html[data-time="dusk"] {
+  --bg: #F2D6BC;
+  --accent: var(--clay);
+  --hill-far: #DDAF8C;
+  --hill-near: #B9876A;
+  --sun: #E07B4F;
+  --sun-y: 160px;
+}
+
+/* night: deep blue, light ink */
+html[data-time="night"] {
+  --bg: var(--night);
+  --text: #ECE6DA;
+  --muted: #A9A79F;
+  --accent: #9DB59B;
+  --hill-far: #2A3242;
+  --hill-near: #333C4F;
+  --sun: #E8E2CF; /* the moon */
+  --sun-y: 60px;
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: var(--bg); transition: background-color var(--slow); }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  transition: color var(--slow);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-head);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+a { color: var(--accent); text-underline-offset: 0.2em; }
+
+/* ~65 characters per line */
+.prose { max-width: 65ch; margin-inline: auto; padding-inline: 1.5rem; }
+
+/* tiny handwritten margin note */
+.note {
+  font-family: var(--font-hand);
+  font-size: 1.25rem;
+  color: var(--muted);
+}
+
+/* gentle fade-in for anything with class="fade" */
+.fade { animation: fade-in 0.6s ease both; }
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* If the visitor asked their computer for less motion, we listen. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

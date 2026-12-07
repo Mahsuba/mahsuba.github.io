@@ -1,0 +1,59 @@
+---
+// The shared "frame" every page sits in: <head>, fonts, theme, stars, header.
+import "../styles/global.css";
+import Stars from "../components/Stars.astro";
+
+const { title = "Mahi" } = Astro.props;
+---
+
+<html lang="en" data-time="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Caveat&family=Fraunces:opsz,wght@9..144,300..500&family=Inter:wght@400;500&display=swap"
+    />
+
+    <!-- Pick the theme from the visitor's own clock, before the page paints.
+         Tip: add ?time=night (or dawn / day / dusk) to the URL to preview one. -->
+    <script is:inline>
+      (function () {
+        var pick = new URLSearchParams(location.search).get("time");
+        var h = new Date().getHours();
+        var auto = h >= 5 && h < 8 ? "dawn" : h >= 8 && h < 17 ? "day" : h >= 17 && h < 20 ? "dusk" : "night";
+        document.documentElement.dataset.time =
+          ["dawn", "day", "dusk", "night"].indexOf(pick) > -1 ? pick : auto;
+      })();
+    </script>
+  </head>
+  <body>
+    <Stars />
+    <header class="site-header">
+      <a href="/" class="logo">Mahi</a>
+    </header>
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    padding: 1.5rem 2rem;
+    position: relative;
+    z-index: 1;
+  }
+  .logo {
+    font-family: var(--font-head);
+    font-size: 1.25rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+  main { position: relative; z-index: 1; }
+</style>
