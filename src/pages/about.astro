@@ -1,0 +1,100 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "../layouts/Base.astro";
+
+const stops = (await getCollection("journey")).sort((a, b) => a.data.order - b.data.order);
+const rendered = await Promise.all(stops.map(async (s) => ({ ...s, Content: (await render(s)).Content })));
+---
+
+<Base title="The Long Way · Mahi">
+  <div class="prose head fade">
+    <h1>The Long Way</h1>
+    <p class="sub">How I got here, one bend at a time.</p>
+  </div>
+
+  <ol class="path">
+    {rendered.map(({ data, Content }) => (
+      <li class="stop fade">
+        <p class="when">{data.when}{data.place && <span> · {data.place}</span>}</p>
+        <h2>{data.title}</h2>
+        <div class="body"><Content /></div>
+      </li>
+    ))}
+  </ol>
+  <p class="end note">…and the path keeps going.</p>
+</Base>
+
+<style>
+  .head { padding-top: 10vh; }
+  h1 { font-size: clamp(2.25rem, 5vw, 3.25rem); margin: 0 0 0.5rem; }
+  .sub { color: var(--muted); margin: 0 0 4rem; }
+
+  /* The winding path: each stop draws one dashed bend.
+     Odd stops bend on the right, even stops on the left,
+     and together they make an S-shaped road. */
+  .path {
+    list-style: none;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+  .stop {
+    position: relative;
+    padding: 2.5rem 3rem;
+    border: 2px dashed transparent;
+    border-top-color: var(--accent);
+    margin-top: -2px;
+  }
+  .stop:nth-child(odd) {
+    border-right-color: var(--accent);
+    border-radius: 0 60px 60px 0;
+    margin-left: 1.5rem;
+  }
+  .stop:nth-child(even) {
+    border-left-color: var(--accent);
+    border-radius: 60px 0 0 60px;
+    margin-right: 1.5rem;
+  }
+  .stop:last-child { border-bottom-color: var(--accent); }
+
+  /* the little marker where each stop begins */
+  .stop::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+    transition: background-color 0.6s ease;
+  }
+  .stop:nth-child(odd)::before  { left: -7px; }
+  .stop:nth-child(even)::before { right: -7px; }
+
+  .when {
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0;
+  }
+  h2 { font-size: 1.5rem; margin: 0.25rem 0 0.5rem; }
+  .body :global(p) { margin: 0; color: var(--muted); }
+
+  .end { text-align: center; margin: 2rem 0 6rem; }
+
+  /* On phones: a simple straight line on the left. */
+  @media (max-width: 560px) {
+    .stop, .stop:nth-child(odd), .stop:nth-child(even) {
+      margin: 0;
+      border: none;
+      border-left: 2px dashed var(--accent);
+      border-radius: 0;
+      padding: 0 0 2.5rem 1.75rem;
+    }
+    .stop::before, .stop:nth-child(odd)::before, .stop:nth-child(even)::before {
+      left: -8px; right: auto; top: 0.2rem;
+    }
+  }
+</style>

@@ -1,0 +1,126 @@
+---
+import { getCollection, render } from "astro:content";
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+
+const items = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+const cards = await Promise.all(items.map(async (p) => ({ ...p, Content: (await render(p)).Content })));
+const tilts = [-2, 1.5, -1, 2, -1.5, 1];
+---
+
+<Base title="Workbench · Mahi">
+  <div class="prose head fade">
+    <h1>Workbench</h1>
+    <p class="sub">Things I've made, half-made, and am still making. Tap a card to flip it.</p>
+  </div>
+
+  <ul class="board">
+    {cards.map(({ data, Content }, i) => (
+      <li class="slot fade" style={`--tilt:${tilts[i % tilts.length]}deg`}>
+        <div class="card">
+          <button class="flip" type="button" aria-pressed="false" aria-label={`Flip the ${data.title} card`}></button>
+          <span class="pin" aria-hidden="true"></span>
+          <div class="face front">
+            {data.photo && <Image src={data.photo} alt="" width={480} class="photo" />}
+            <h2>{data.title}</h2>
+            <p>{data.blurb}</p>
+          </div>
+          <div class="face back">
+            <div class="body"><Content /></div>
+            {data.tools.length > 0 && <p class="tools">{data.tools.join(" · ")}</p>}
+          </div>
+        </div>
+        {(data.link || data.code) && (
+          <p class="links">
+            {data.link && <a href={data.link}>See it</a>}
+            {data.code && <a href={data.code}>Code</a>}
+          </p>
+        )}
+      </li>
+    ))}
+  </ul>
+</Base>
+
+<style>
+  .head { padding-top: 10vh; }
+  h1 { font-size: clamp(2.25rem, 5vw, 3.25rem); margin: 0 0 0.5rem; }
+  .sub { color: var(--muted); margin: 0 0 3.5rem; }
+
+  .board {
+    list-style: none;
+    margin: 0 auto 6rem;
+    padding: 0 1.5rem;
+    max-width: 960px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 3rem 2rem;
+  }
+  .card { transform: rotate(var(--tilt)); } /* each card hangs a little crooked */
+
+  /* An invisible button covers the whole card, so a tap or Enter flips it. */
+  .card {
+    display: grid;
+    position: relative;
+    min-height: 220px;
+    perspective: 1000px;
+  }
+  .flip {
+    all: unset;
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+  .flip:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
+
+  /* Both faces sit in the same spot; the back starts turned away. */
+  .face {
+    grid-area: 1 / 1;
+    padding: 1.75rem 1.5rem 1.5rem;
+    background: #FFFDF7;
+    color: var(--ink);
+    border-radius: 3px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 8px 20px -10px rgb(0 0 0 / 0.25);
+    /* faint index-card lines */
+    background-image: linear-gradient(transparent 2.1rem, #E7B9A8 2.1rem, #E7B9A8 calc(2.1rem + 1px), transparent 0),
+      repeating-linear-gradient(transparent 0 1.6rem, #DCE6EE 1.6rem calc(1.6rem + 1px));
+    background-position: 0 2.2rem;
+    backface-visibility: hidden;
+    transition: transform 0.6s ease;
+  }
+  .back { transform: rotateY(180deg); }
+  .flip[aria-pressed="true"] ~ .front { transform: rotateY(-180deg); }
+  .flip[aria-pressed="true"] ~ .back  { transform: rotateY(0); }
+
+  .pin {
+    position: absolute;
+    z-index: 2;
+    top: -7px;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    border-radius: 50%;
+    background: var(--clay);
+    box-shadow: 0 2px 3px rgb(0 0 0 / 0.3);
+  }
+
+  .face h2 { font-size: 1.35rem; margin: 0 0 0.6rem; }
+  .face p { margin: 0; font-size: 0.95rem; line-height: 1.6rem; }
+  .front p { color: #6B675F; }
+  .photo { width: 100%; height: auto; margin-bottom: 0.75rem; border-radius: 2px; }
+  .body :global(p) { margin: 0 0 0.6rem; }
+  .tools { margin-top: 0.75rem !important; font-size: 0.8rem !important; color: var(--moss); letter-spacing: 0.03em; }
+
+  .links { display: flex; gap: 1.25rem; justify-content: center; margin: 1rem 0 0; font-size: 0.9rem; }
+</style>
+
+<script>
+  // Tap / click / Enter flips a card over.
+  document.querySelectorAll<HTMLButtonElement>(".flip").forEach((card) => {
+    card.addEventListener("click", () => {
+      card.setAttribute("aria-pressed", card.getAttribute("aria-pressed") === "true" ? "false" : "true");
+    });
+  });
+</script>

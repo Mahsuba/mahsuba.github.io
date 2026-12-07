@@ -4,6 +4,14 @@ import "../styles/global.css";
 import Stars from "../components/Stars.astro";
 
 const { title = "Mahi" } = Astro.props;
+
+// The menu. Add a line here each time a new page is built.
+const links = [
+  { href: "/about", label: "The Long Way" },
+  { href: "/workbench", label: "Workbench" },
+  { href: "/side-quests", label: "Side Quests" },
+];
+const here = Astro.url.pathname.replace(/\/$/, "");
 ---
 
 <html lang="en" data-time="day">
@@ -36,6 +44,11 @@ const { title = "Mahi" } = Astro.props;
     <Stars />
     <header class="site-header">
       <a href="/" class="logo">Mahi</a>
+      <nav>
+        {links.map((l) => (
+          <a href={l.href} aria-current={here === l.href ? "page" : undefined}>{l.label}</a>
+        ))}
+      </nav>
     </header>
     <main>
       <slot />
@@ -45,6 +58,11 @@ const { title = "Mahi" } = Astro.props;
 
 <style>
   .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    align-items: baseline;
+    justify-content: space-between;
     padding: 1.5rem 2rem;
     position: relative;
     z-index: 1;
@@ -55,5 +73,13 @@ const { title = "Mahi" } = Astro.props;
     color: var(--text);
     text-decoration: none;
   }
+  nav { display: flex; gap: 1.5rem; }
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: color 0.4s ease;
+  }
+  nav a:hover, nav a[aria-current="page"] { color: var(--accent); }
   main { position: relative; z-index: 1; }
 </style>
